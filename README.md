@@ -37,9 +37,20 @@ Se necesita Python 3. Si no está instalado, abre la carpeta con VS Code y utili
     └── fuentes/  # fuentes de render, mezcla y rig
 ```
 
+## Sincronizar todos los archivos con GitHub
+
+El código ya está en `qtezv2/evor8-studio`. Para añadir también los vídeos (archivos binarios):
+
+1. Descarga y extrae el paquete completo.
+2. En GitHub Desktop, clona `https://github.com/qtezv2/evor8-studio.git`.
+3. Copia el contenido de la carpeta `evor8_site` dentro de la carpeta clonada y acepta sobrescribir los archivos de código existentes.
+4. En GitHub Desktop, crea el commit `Add original intro and product showreel media` y pulsa **Push origin**.
+
+Así quedarán en el mismo repositorio el código y todos los recursos que necesita la web. El showreel pesa aproximadamente 71 MB; los archivos individuales están dentro del límite habitual de GitHub.
+
 ## Publicación
 
-El repositorio puede desplegarse con GitHub Pages mediante el workflow de `.github/workflows/pages.yml`. En GitHub, abre **Settings → Pages** y selecciona **GitHub Actions** como fuente. Después, cada push a `main` ejecutará el despliegue.
+El repositorio puede desplegarse con GitHub Pages mediante el workflow de `.github/workflows/pages.yml`. En GitHub, abre **Settings → Pages** y selecciona **GitHub Actions** como fuente. Después, cada push a `main` ejecutará el despliegue. El workflow comprueba primero que todos los vídeos y el audio estén presentes.
 
 Antes de publicar, comprueba que la carpeta `media/` está incluida en el repositorio. Los vídeos son archivos binarios y no deben sustituirse por archivos de texto ni por capturas.
 

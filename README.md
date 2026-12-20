@@ -54,6 +54,8 @@ El repositorio puede desplegarse con GitHub Pages mediante el workflow de `.gith
 
 Antes de publicar, comprueba que la carpeta `media/` está incluida en el repositorio. Los vídeos son archivos binarios y no deben sustituirse por archivos de texto ni por capturas.
 
+**Visibilidad:** GitHub Free permite Pages en repositorios públicos; para usar Pages desde un repositorio privado hace falta GitHub Pro, Team o Enterprise. Aunque el repositorio sea privado, la web publicada es pública. No se ha cambiado la visibilidad del repositorio.
+
 ## Cambios de diseño de esta versión
 
 - Titular y microtextos más pequeños, con jerarquía tipográfica contenida.

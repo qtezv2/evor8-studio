@@ -25,6 +25,17 @@ jobs:
         uses: actions/checkout@v4
       - name: Configure Pages
         uses: actions/configure-pages@v5
+      - name: Verify required media
+        run: |
+          test -s media/creation.m4a
+          test -s media/desktop/01.mp4
+          test -s media/desktop/02.mp4
+          test -s media/desktop/03.mp4
+          test -s media/mobile/01.mp4
+          test -s media/mobile/02.mp4
+          test -s media/mobile/03.mp4
+          test -s media/product-showreel.mp4
+          test -s media/product-poster.jpg
       - name: Upload site
         uses: actions/upload-pages-artifact@v3
         with:

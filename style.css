@@ -291,7 +291,7 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid #e8ecff;outline-
 .kinetic-echo{position:absolute;inset:0;pointer-events:none;z-index:-1}
 
 
-/* The eyes are the studio's signature, not a background image. */
+/* Quiet brand signature and an uncluttered work view. */
 .film-stage .panel-type{gap:0}
 .film-stage{gap:clamp(17px,3vh,30px)}
 .contact-stage{justify-content:center;align-items:center;padding:clamp(16px,3vh,42px) 5vw;gap:0}
@@ -299,19 +299,21 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid #e8ecff;outline-
 .contact-orbit{opacity:.68;width:min(65vw,66vh,670px)}
 .contact-orbit .ring-a,.contact-orbit .ring-b{border-color:#dbe0ef47}
 .contact-orbit .ring-c{opacity:.64}
-.brand-lockup{width:min(112px,100%);gap:5px;opacity:.82;min-height:44px;transition:opacity .3s,filter .35s}
-.brand-lockup .brand-eyes{width:clamp(75px,8vw,109px);height:clamp(20px,2.7vw,32px);object-fit:contain;display:block;filter:drop-shadow(0 0 7px #cdd9ff26)}
-.brand-lockup .brand-wordmark{display:flex;flex-direction:column;align-items:center;justify-content:center;width:70px;gap:3px;padding:0;letter-spacing:0}
-.brand-lockup .brand-wordmark img{width:70px;height:auto;display:block}
-.brand-lockup .brand-wordmark span{font-size:7px;letter-spacing:.44em;padding-left:.44em;line-height:1}
-.brand-lockup:is(:hover,:focus-visible){opacity:1;filter:drop-shadow(0 0 8px #f0f3ff60)}
-@media(max-width:760px){.brand-lockup{flex-direction:row;width:124px;gap:8px;min-height:28px}.brand-lockup .brand-eyes{width:61px;height:20px}.brand-lockup .brand-wordmark{width:49px;gap:1px}.brand-lockup .brand-wordmark img{width:49px}.brand-lockup .brand-wordmark span{font-size:6px;letter-spacing:.28em;padding-left:.28em}.contact-orbit{width:min(88vw,65vh)}.contact-content.panel-type{padding:0 5vw}.film-stage{gap:18px}}
-@media(max-height:620px) and (min-width:761px){.brand-lockup{gap:2px}.brand-lockup .brand-eyes{height:20px;width:75px}.brand-lockup .brand-wordmark{width:56px}.brand-lockup .brand-wordmark img{width:56px}.brand-lockup .brand-wordmark span{font-size:6px}.film-stage{gap:8px}}
 @media(max-height:490px) and (orientation:landscape){.contact-content.panel-type{gap:6px}.film-stage{gap:6px}}
 
-/* A signature for the studio, appearing only once the creation is complete. */
-#brandSignature{position:absolute;left:50%;top:22%;width:15%;max-width:210px;transform:translate(calc(-50% + var(--pan-x,0px)),calc(-50% + var(--pan-y,0px)));z-index:7;pointer-events:none}
-#brandSignature img{display:block;width:100%;height:auto;filter:drop-shadow(0 0 9px #bbc8ef25);opacity:.88;animation:signatureReveal 1.1s var(--ease) both}
-.portrait #brandSignature{top:29%;width:31%;max-width:164px}
-@keyframes signatureReveal{from{opacity:0;filter:blur(8px) brightness(2);transform:scale(.88)}to{opacity:.88;filter:drop-shadow(0 0 9px #bbc8ef25);transform:scale(1)}}
-@media(prefers-reduced-motion:reduce){#brandSignature img{animation:none}}
+
+/* Approved mark, confined to the portfolio navigation. */
+.sequence-home.brand-lockup{width:min(100%,104px);max-width:104px;min-height:44px;opacity:.72;transition:opacity .25s ease;mix-blend-mode:screen}
+.sequence-home.brand-lockup .brand-logo{display:block;width:100%;height:auto;max-height:62px;object-fit:contain}
+.sequence-home.brand-lockup:is(:hover,:focus-visible){opacity:1}
+@media(max-width:760px){
+  .sequence-home.brand-lockup{width:63px;min-height:28px;max-width:63px}
+  .sequence-home.brand-lockup .brand-logo{max-height:30px}
+  .contact-orbit{width:min(88vw,65vh)}.contact-content.panel-type{padding:0 5vw}.film-stage{gap:18px}
+}
+@media(max-height:620px) and (min-width:761px){
+  .sequence-home.brand-lockup{width:78px}.sequence-home.brand-lockup .brand-logo{max-height:47px}.film-stage{gap:8px}
+}
+@media(max-height:550px) and (max-width:760px){
+  .sequence-home.brand-lockup .brand-logo{max-height:22px}
+}

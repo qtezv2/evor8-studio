@@ -2,10 +2,10 @@
 const $=id=>document.getElementById(id);
 const gate=$('gate'),composition=$('composition'),portfolio=$('portfolio'),transition=$('transition');
 const media=[$('formation'),$('ambient'),$('impact'),$('identity')];
-const point=$('point'),enter=$('enter'),explore=$('explore'),tools=$('tools'),sound=$('sound'),restart=$('restart');
+const point=$('point'),enter=$('enter'),explore=$('explore'),tools=$('tools'),restart=$('restart');
 const loading=$('loading'),loadText=$('loadText'),retry=$('retry'),canvas=$('living'),ctx=canvas.getContext('2d',{alpha:true});
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let stage=0,mode='intro',portrait,ready=false,muted=true,serial=0,activeVideo=null,animationID=0,loadTimeout=0,transitionTimers=[];
+let stage=0,mode='intro',portrait,ready=false,serial=0,activeVideo=null,animationID=0,loadTimeout=0,transitionTimers=[];
 let mouse={x:0,y:0,dx:0,dy:0,tx:0,ty:0,active:0,last:0},board={w:1920,h:1080,dpr:1};
 const fmt=n=>String(n|0).padStart(2,'0');
 function timecode(t){return '00:'+fmt(t/60)+':'+fmt(t%60)+':'+fmt((t%1)*60)}
@@ -45,12 +45,8 @@ function updateControls(){
  const interact=mode==='intro'&&ready;
  point.hidden=enter.hidden=!(interact&&stage===1);
  explore.hidden=!(interact&&stage===3);
- $('brandSignature').hidden=explore.hidden;
- tools.hidden=mode!=='intro';
+ tools.hidden=mode!=='intro'||stage<3;
  restart.hidden=stage<3;
- sound.setAttribute('aria-label',muted?'Enable intro sound':'Mute intro sound');
- sound.title=muted?'Enable intro sound':'Mute intro sound';
- $('soundwaves').setAttribute('d',muted?'M16 9l5 6m0-6-5 6':'M16 9a5 5 0 0 1 0 6m2-9a9 9 0 0 1 0 12');
 }
 function setLoading(on,status='Loading experience',canRetry=false){
  clearTimeout(loadTimeout);
@@ -70,8 +66,7 @@ function playStage(i,cross=true,reset=true){
  if(mode!=='intro')return;
  const token=++serial,v=media[i],old=activeVideo;
  stage=i;ready=false;updateControls();
- v.preload='auto';v.muted=i!==2||muted;
- if(i===2)v.volume=.16;
+ v.preload='auto';v.muted=true;v.defaultMuted=true;
  if(reset){try{v.currentTime=0}catch{}}
  v.style.zIndex='2';v.style.transition='none';
  if(old&&old!==v)old.style.zIndex='1';
@@ -90,10 +85,9 @@ function playStage(i,cross=true,reset=true){
  };
  if(i===0&&!old)setLoading(true);
  if(i===2)preload(3);
- v.play().then(reveal).catch(async(e)=>{
+ v.play().then(reveal).catch((e)=>{
   if(serial!==token||mode!=='intro')return;
   if(e?.name==='AbortError')return;
-  if(i===2&&!v.muted){try{v.muted=true;await v.play();muted=true;reveal();return}catch{}}
   setLoading(true,'Tap to start the experience',true)
  });
 }
@@ -121,7 +115,6 @@ retry.onclick=()=>{
  const v=media[stage];if(v.error)v.load();playStage(stage,false,false)
 };
 point.onclick=enter.onclick=ignition;restart.onclick=replay;
-sound.onclick=()=>{muted=!muted;media[2].muted=muted;updateControls()};
 function openWork(){
  if(mode!=='intro'||stage!==3||!ready)return;
  mode='transition';ready=false;updateControls();mouse.active=0;composition.classList.remove('reactive');

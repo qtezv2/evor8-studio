@@ -1,4 +1,4 @@
-name: Deploy EvoR8 Studio preview
+name: Deploy evoR8 STUDIO
 
 on:
   push:
@@ -21,25 +21,31 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Configure Pages
-        uses: actions/configure-pages@v5
-      - name: Verify required media
+      - uses: actions/checkout@v4
+      - name: Assemble and verify original showreel
+        run: node assemble-showreel.mjs
+      - name: Verify the complete portfolio
         run: |
-          test -s media/creation.m4a
-          test -s media/desktop/01.mp4
-          test -s media/desktop/02.mp4
-          test -s media/desktop/03.mp4
-          test -s media/mobile/01.mp4
-          test -s media/mobile/02.mp4
-          test -s media/mobile/03.mp4
-          test -s media/product-showreel.mp4
-          test -s media/product-poster.jpg
-      - name: Upload site
-        uses: actions/upload-pages-artifact@v3
+          test -s index.html
+          test -s app.js
+          test -s style.css
+          for variant in desktop mobile; do
+            for clip in 01 02 03 04; do
+              test -s "media/$variant/$clip.mp4" || exit 1
+            done
+          done
+          test -s media/film/showreel.mp4
+          test -s media/film/poster.webp
+          node --check app.js
+      - uses: actions/configure-pages@v5
+      - name: Stage website only
+        run: |
+          mkdir -p _site
+          cp index.html app.js style.css .nojekyll _site/
+          cp -r media _site/
+          rm -f _site/media/film/showreel.part-*
+      - uses: actions/upload-pages-artifact@v3
         with:
-          path: .
-      - name: Deploy
-        id: deployment
+          path: _site
+      - id: deployment
         uses: actions/deploy-pages@v4

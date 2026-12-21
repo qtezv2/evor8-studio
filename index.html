@@ -1,302 +1,105 @@
-<!doctype html>
-<html lang="es">
+<!DOCTYPE html>
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#020203">
-<meta name="description" content="EvoR8 Studio — Cinematic product films, 3D animation and motion graphics.">
-<title>EvoR8 Studio — Creative Motion</title>
-<style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;color:white;background:#020203;font:14px Arial,sans-serif;overflow:hidden}
-main{position:fixed;inset:0;overflow:hidden;isolation:isolate;touch-action:manipulation;user-select:none;background:#020203}
-#scene{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none}
-video,canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;display:block;opacity:0}
-video.current{opacity:1}canvas{opacity:1;z-index:5;pointer-events:none;mix-blend-mode:screen}
-button{color:white;position:absolute;cursor:pointer;background:transparent;border:0;padding:0;z-index:6;pointer-events:auto;font:inherit;letter-spacing:.18em}
-[hidden]{display:none!important}
-:focus-visible{outline:2px solid #fff;outline-offset:7px}
-#enter,#work,#node{transform:translate(-50%,-50%);left:50%;min-height:48px}
-#enter{top:81.11%;width:29%;height:9%}#node{top:47.22%;height:15%;aspect-ratio:1;border-radius:50%}
-#work{top:74.63%;width:22.3%;height:8.1%;border-radius:100vmax;min-height:0}
-.p #node{top:44.01%;height:11%}.p #enter{top:75.26%;width:66%;height:9%}.p #work{top:64.38%;width:46.5%;height:5.7%}
-#enter,#node,#work{transition:box-shadow .3s ease,background .3s ease}
-#enter:is(:hover,:focus-visible),#node:is(:hover,:focus-visible),#work:is(:hover,:focus-visible){background:rgba(207,222,255,.07);box-shadow:0 0 42px rgba(197,218,255,.24),inset 0 0 32px #cddaff1c}
-#node:before{content:"";position:absolute;inset:2%;border:1px solid #dfeaffb2;border-radius:100%;transform:scale(.6);opacity:0;transition:.35s}
-#node:hover:before,#node:focus-visible:before{transform:scale(1);opacity:.85}
-#restore,#dismiss{right:max(28px,env(safe-area-inset-right));top:max(22px,env(safe-area-inset-top));width:44px;height:44px;border-radius:100%;border:1px solid #ffffff47;background:#11141b33;opacity:.65;display:grid;place-items:center;transition:opacity .3s}
-#restore:hover,#dismiss:hover,#restore:focus-visible,#dismiss:focus-visible{opacity:1;background:#ffffff16}
-#start{width:min(90%,420px);height:52px;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;text-transform:uppercase;font-size:12px}
-#start:before{content:"◇";display:block;font-size:23px;margin-bottom:12px}
-#black{background:#020203;position:absolute;inset:0;pointer-events:none;transition:opacity .28s;z-index:8}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
-
-#box{transition:opacity .9s cubic-bezier(.22,.7,.15,1)}
-body.portfolio-open #box{opacity:0;pointer-events:none}
-#sound-toggle{position:absolute;z-index:10;right:max(24px,env(safe-area-inset-right));bottom:max(22px,env(safe-area-inset-bottom));display:flex;align-items:center;gap:9px;padding:10px 13px;border:1px solid #ffffff36;border-radius:999px;background:#090b10a8;backdrop-filter:blur(12px);color:#e8ebf2;font:9px Arial,sans-serif;letter-spacing:.2em;text-transform:uppercase;cursor:pointer;transition:background .25s,border-color .25s,opacity .3s}
-#sound-toggle:hover{background:#ffffff17;border-color:#ffffff75}#sound-toggle svg{width:13px;height:13px;display:block}#sound-toggle .sound-label{min-width:49px;text-align:left}
-body.portfolio-open #sound-toggle{opacity:0;pointer-events:none}
-@media(max-aspect-ratio:1/1){#sound-toggle{right:14px;bottom:14px;padding:9px 11px}}
-</style></head>
+<meta name="theme-color" content="#070708">
+<meta name="description" content="evoR8 STUDIO — Creative motion and digital art. Cinematic product films and motion design.">
+<title>evoR8 STUDIO — The Creation of Motion</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='13' fill='%23070708'/%3E%3Cpath fill='white' d='M9 34 19 24 22 27 15 34 22 41 19 44zm18-12h14v4H31v6h8v4h-8v6h-4zm18 2h10v20H43v-4h8v-5h-6v-4h6v-3h-6z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script defer src="app.js"></script>
+</head>
 <body>
-<main id="box" aria-label="The Creation of Motion">
-<div id="scene">
-<video muted playsinline disablepictureinpicture preload="auto"></video>
-<video muted playsinline disablepictureinpicture preload="auto" loop></video>
-<video playsinline disablepictureinpicture preload="auto"></video>
-<canvas aria-hidden="true"></canvas>
-<button id="node" hidden tabindex="-1" aria-label="Activar el punto de luz"></button>
-<button id="enter" hidden aria-label="Entrar"></button>
-<button id="work" hidden aria-label="Explorar trabajo. Reproducir The Creation of Motion con sonido"></button>
-</div>
-<button id="restore" hidden title="Repetir la entrada" aria-label="Repetir la entrada"><svg viewBox="0 0 24 24" width="21" fill="none" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5v6h6M4 11a8.3 8.3 0 1 1 1.5 6"/></svg></button>
-<button id="dismiss" hidden title="Volver" aria-label="Volver"><svg viewBox="0 0 24 24" width="21" stroke="white" stroke-width="1.5"><path d="m5 5 14 14m0-14L5 19"/></svg></button>
-<button id="start" hidden>Iniciar animación</button>
-<button id="sound-toggle" type="button" aria-pressed="false" aria-label="Activar sonido"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4Z"/><path d="m17 9 4 6m0-6-4 6"/></svg><span class="sound-label">Sound off</span></button>
-<div id="black" style="opacity:0"></div>
-<audio id="sound" preload="auto" src="media/creation.m4a"></audio>
-</main>
-
-<section id="portfolio" aria-hidden="true">
-  <header class="studio-header">
-    <a class="studio-mark" href="#work" aria-label="EvoR8 Studio"><img src="assets/evor8.svg" alt="EvoR8 Studio"></a>
-    <nav class="studio-nav" aria-label="Portfolio sections">
-      <button data-go="0" class="active">Work <span>01</span></button>
-      <button data-go="1">Services <span>02</span></button>
-      <button data-go="2">Contact <span>03</span></button>
-    </nav>
-    <div class="studio-index" id="studio-index">01 <i></i> 03</div>
-  </header>
-  <div class="horizontal-rail" id="horizontal-rail" tabindex="0" aria-label="EvoR8 Studio portfolio. Scroll horizontally to explore.">
-    <section class="panel panel-work" id="work">
-      <div class="ambient-grid" aria-hidden="true"><span></span><span></span><span></span><span></span><b></b></div>
-      <div class="panel-inner work-layout">
-        <div class="work-copy reveal">
-          <div class="micro-label"><span class="live-dot"></span> Selected work / 001</div>
-          <h1>Bring your product <em>to life.</em></h1>
-          <p class="work-lead">Cinematic product films. 3D motion. Details that make technology feel extraordinary.</p>
-          <div class="work-spec"><span>KEYBOARD</span><i></i><span>MOUSE</span><i></i><span>HEADSET</span></div>
-          <div class="work-bottom"><span>Product film / 2026</span><span>Scroll to explore <b>→</b></span></div>
-        </div>
-        <div class="work-visual reveal">
-          <div class="player-shell" id="player-shell">
-            <div class="player-frame" id="player-frame">
-              <video id="showreel" preload="metadata" playsinline muted loop poster="media/product-poster.jpg" aria-label="EvoR8 Studio product film"></video>
-              <div class="player-corner">EVOR8 / FILM 001</div>
-              <button class="video-center-play" id="center-play" aria-label="Play video"><span class="play-triangle"></span></button>
-              <div class="player-controls" id="player-controls">
-                <button class="control-btn" id="play-toggle" aria-label="Pause video"><svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM14 5h4v14h-4z"/></svg></button>
-                <div class="seek-wrap"><span id="current-time">00:00</span><input id="seek" class="range" type="range" min="0" max="1000" value="0" step="1" aria-label="Video position"><span id="total-time">00:51</span></div>
-                <button class="control-btn" id="mute-toggle" aria-label="Unmute video"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6l-5 4H4z"/><path d="m17 9 4 6m0-6-4 6"/></svg></button>
-                <input id="volume" class="range volume-range" type="range" min="0" max="1" value="0" step="0.01" aria-label="Video volume">
-                <button class="control-btn zoom-btn" id="zoom-toggle" aria-label="Expand video"><svg viewBox="0 0 24 24"><path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5"/></svg></button>
-              </div>
-            </div>
-            <div class="player-caption"><span>Product showcase</span><span>2560 × 1440 / 60 FPS</span></div>
-          </div>
-        </div>
-      </div>
-      <div class="panel-edge"><span>01 — WORK</span><span>EVOR8 STUDIO</span></div>
-    </section>
-    <section class="panel panel-services" id="services">
-      <div class="service-atmosphere" aria-hidden="true"><div class="orbit orbit-a"></div><div class="orbit orbit-b"></div><div class="orbit-core"></div><div class="service-scan"></div></div>
-      <div class="panel-inner services-inner">
-        <div class="services-heading reveal"><div class="micro-label">02 / Capabilities</div><h2>Built around<br><em>the product.</em></h2><p>From the first frame to the smallest detail, every movement has a purpose.</p></div>
-        <div class="service-list">
-          <article class="service-item reveal"><div class="service-number">01</div><div><h3>Cinematic product films</h3><p>Premium promotional videos that give technology a visual identity — with studio lighting, controlled camera work and a cinematic finish.</p></div><div class="service-symbol">↗</div></article>
-          <article class="service-item reveal"><div class="service-number">02</div><div><h3>3D product animation</h3><p>Floating shots, precise rotations, macro details and exploded views that reveal the design, materials and features of each product.</p></div><div class="service-symbol">◌</div></article>
-          <article class="service-item reveal"><div class="service-number">03</div><div><h3>Motion graphics</h3><p>Typography, technical callouts, transitions and graphic systems that turn product features into a clear visual story.</p></div><div class="service-symbol">⌁</div></article>
-        </div>
-      </div>
-      <div class="panel-edge"><span>02 — SERVICES</span><span>CREATIVE MOTION / 3D / DESIGN</span></div>
-    </section>
-    <section class="panel panel-contact" id="contact">
-      <div class="contact-visual" aria-hidden="true"><div class="contact-ring ring-one"></div><div class="contact-ring ring-two"></div><div class="contact-cross">+</div></div>
-      <div class="contact-content reveal"><div class="micro-label">03 / Contact</div><h2>Let's make<br><em>it move.</em></h2><p>Have a product, a launch or an idea worth bringing to life?</p><a class="contact-link" href="https://www.tiktok.com/@evor8" target="_blank" rel="noopener noreferrer"><span>Start a project</span><b>↗</b></a><div class="contact-social">EvoR8 Studio <i></i> Product films & motion design</div></div>
-      <div class="panel-edge"><span>03 — CONTACT</span><span>THANK YOU FOR WATCHING</span></div>
-    </section>
+<main id="experience">
+  <section id="gate" aria-label="The Creation of Motion">
+    <div id="composition">
+      <video id="formation" playsinline muted preload="auto" aria-hidden="true"></video>
+      <video id="ambient" playsinline muted loop preload="none" aria-hidden="true"></video>
+      <video id="impact" playsinline muted preload="none" aria-hidden="true"></video>
+      <video id="identity" playsinline muted loop preload="none" aria-hidden="true"></video>
+      <canvas id="living" aria-hidden="true"></canvas>
+      <button id="point" class="hit" aria-label="Ignite the light between the hands" hidden><span class="point-focus"></span></button>
+      <button id="enter" class="hit" aria-label="Click to enter" hidden></button>
+      <button id="explore" class="hit" aria-label="Explore work" hidden></button>
+    </div>
+    <div id="loading" role="status"><span class="load-mark">◇</span><span id="loadText">Loading experience</span><button id="retry" hidden>Start experience</button></div>
+    <div class="gate-tools" hidden id="tools">
+      <button id="sound" class="round-tool" aria-label="Enable intro sound" title="Enable intro sound"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 9h4l5-4v14l-5-4H4z"/><path id="soundwaves" d="M16 9a5 5 0 0 1 0 6m2-9a9 9 0 0 1 0 12"/></svg></button>
+      <button id="restart" class="round-tool" aria-label="Replay introduction" title="Replay introduction"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M4 5v6h6M4 11a8 8 0 1 1 1 6"/></svg></button>
+    </div>
+  </section>
+  <div id="transition" aria-hidden="true">
+    <div class="transition-grid"></div><div class="transition-frame"><span>COMPOSITION / evoR8</span><span class="frame-node n1"></span><span class="frame-node n2"></span><span class="frame-node n3"></span><span class="frame-node n4"></span></div>
+    <div class="transition-tracks"><div></div><div></div><div></div><i></i></div>
+    <div class="transition-label">REVEALING THE WORK</div>
   </div>
-</section>
+  <section id="portfolio" hidden tabindex="-1" aria-label="Studio portfolio">
+    <canvas id="workField" aria-hidden="true"></canvas>
+    <div id="workViewport" aria-label="Scroll horizontally through the portfolio">
+      <div id="workRibbon">
+        <section class="work-panel film-panel" aria-labelledby="filmHeading" data-scene="0">
+          <div class="film-stage">
+            <div class="panel-type">
+              <h1 id="filmHeading">Bring your product <em>to life.</em></h1>
+              <p>Product films · 3D &amp; motion design</p>
+            </div>
+            <div class="film-machine" id="filmMachine">
+              <div class="film-frame" id="filmFrame">
+                <div class="frame-corner tl"></div><div class="frame-corner tr"></div><div class="frame-corner bl"></div><div class="frame-corner br"></div>
+                <video id="showreel" playsinline preload="none" poster="media/film/poster.webp" aria-label="evoR8 STUDIO product showreel" src="media/film/showreel.mp4"></video>
+                <button class="video-hit" id="videoHit" aria-label="Play product showreel"><span class="play-orb"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.2 19 12 8 18.8Z"/></svg></span></button>
+                <div class="frame-index" aria-hidden="true"><i></i><span>SHOWREEL</span></div>
+              </div>
+              <div class="film-transport">
+                <button id="filmPlay" class="transport-icon" aria-label="Play showreel"><svg viewBox="0 0 24 24" fill="currentColor"><path id="filmPlayIcon" d="M8 5.2 19 12 8 18.8Z"/></svg></button>
+                <span id="filmTime" class="transport-time">0:00</span>
+                <div class="film-seek" id="filmSeek">
+                  <div class="film-strip" aria-hidden="true"></div><div class="seek-fill" aria-hidden="true"></div><div class="seek-playhead" aria-hidden="true"></div>
+                  <input id="scrubber" type="range" min="0" max="51.133" step="0.01" value="0" aria-label="Seek showreel" aria-valuetext="0:00 of 0:51">
+                </div>
+                <span id="filmDuration" class="transport-time">0:51</span>
+                <button id="filmSound" class="transport-icon" aria-label="Mute showreel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 9h4l5-4v14l-5-4H4z"/><path id="filmSoundWave" d="M16 9a5 5 0 0 1 0 6m2-9a9 9 0 0 1 0 12"/></svg></button>
+                <input id="filmVolume" type="range" min="0" max="1" step="0.05" value="0.65" aria-label="Showreel volume">
+                <button id="filmFullscreen" class="transport-icon" aria-label="Expand showreel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
+              </div>
+              <p id="filmError" role="status" hidden>Unable to play the showreel. Tap play to retry.</p>
+            </div>
 
-<script>
-'use strict';
-const byId=id=>document.getElementById(id);
-const scene=byId('scene'), media=[...document.querySelectorAll('video')], [intro,loop,end]=media;
-const enter=byId('enter'),node=byId('node'),work=byId('work'),restore=byId('restore'),dismiss=byId('dismiss'),start=byId('start'),sound=byId('sound'),black=byId('black');
-const canvas=document.querySelector('canvas'), ctx=canvas.getContext('2d');
-const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
-let portrait,phase=0,film=false,clock=0,token=0,ready=false,loading=false;
-let preX=0,preY=0,power=0,px=0,py=0;
-function layout(){
- let w=innerWidth,h=innerHeight,asp=w/h;
- const p=asp<1.09;
- let fw=p?1080:1920,fh=p?1920:1080;
- let scale=Math.max(w/fw,h/fh);
- if(!p)scale=Math.min(scale,h/fh*1.382);
- else scale=Math.min(scale,w/fw*1.265,h/fh*1.74);
- scene.style.width=fw*scale+'px';scene.style.height=fh*scale+'px';
- scene.style.top=(h*.5-(p?Math.max(0,fh*scale-h*1.41)*.38:Math.max(0,fh*scale-h*1.19)*.24))+'px';
- canvas.width=fw;canvas.height=fh;
- if(portrait===p)return;
- const first=portrait===undefined,prior=media[phase].currentTime;
- portrait=p;scene.classList.toggle('p',p);
- const folder=p?'mobile':'desktop';
- media.forEach((v,i)=>{v.src='media/'+folder+'/0'+(i+1)+'.mp4';v.load()});
- if(!first){
-  media[phase].currentTime=Math.min(prior,phase===2?3.96:5);
-  if(phase===2&&prior>3.965&&!film)return;
-  play(phase);
- }
-}
-function controls(){
- node.hidden=enter.hidden=film||phase!==1;
- work.hidden=film||phase!==2||!ready;
- restore.hidden=film||phase!==2||!end.ended;
- dismiss.hidden=!film;
-}
-function play(i,smooth=false){
- const v=media[i],request=++token;
- let old=media.find(m=>m.classList.contains('current'));
- phase=i;ready=false;controls();
- v.muted=film||i!==2;
- v.style.transition=smooth?'opacity 145ms ease-out':'none';
- const paint=()=>{
-  if(request!==token)return;
-  v.classList.add('current');black.style.opacity=0;
-  if(old&&old!==v)setTimeout(()=>{if(request===token){old.pause();old.classList.remove('current')}},smooth?155:0);
-  start.hidden=true;controls();
- };
- v.play().then(paint).catch(async(e)=>{
-   if(request!==token)return;
-   if(e.name==='AbortError')return;
-   if(!v.muted){try{v.muted=true;await v.play();paint();return}catch{}}
-   start.hidden=false;black.style.opacity=0;
- });
-}
-function trigger(){
- if(phase!==1||film)return;
- end.currentTime=0;
- play(2,true);
-}
-function replay(continuous=false){
- film=continuous;loading=false;start.hidden=true;
- media.forEach(v=>{v.pause();v.currentTime=0;v.classList.remove('current')});
- black.style.opacity=1;
- sound.pause();sound.currentTime=0;
- if(film)sound.play().catch(()=>{});
- play(0);
-}
-function back(){
- if(!film)return;
- film=false;sound.pause();end.currentTime=3.88;end.muted=true;play(2);
-}
-intro.onended=()=>{if(phase===0)play(1)};
-end.onended=()=>{ready=true;if(film){sound.pause();film=false}controls()};
-function explore(){
- // Cancel this event when connecting the intro to a separate portfolio.
- if(!document.dispatchEvent(new CustomEvent('evor8:explore',{cancelable:true})))return;
- replay(true);
-}
-enter.onclick=node.onclick=trigger;
-work.onclick=explore;
-restore.onclick=()=>replay();
-dismiss.onclick=back;
-start.onclick=()=>{if(media[phase].error)location.reload();else play(phase)};
-document.addEventListener('keydown',e=>{
- if(e.key==='Escape'){back();return}
- if(e.key!=='Enter'&&e.key!==' ')return;
- if(document.activeElement instanceof HTMLButtonElement&&!document.activeElement.hidden)return;
- e.preventDefault();if(!start.hidden)start.click();else if(!film&&phase===1)trigger();else if(!work.hidden)explore();
-});
-window.addEventListener('resize',layout);
-document.addEventListener('visibilitychange',()=>{
- if(document.hidden){media[phase].pause();sound.pause()}
- else if(!media[phase].ended){media[phase].play().catch(()=>{});if(film)sound.play().catch(()=>{})}
-});
-window.addEventListener('pointermove',ev=>{
- const r=scene.getBoundingClientRect();
- preX=(ev.clientX-r.left)/r.width*canvas.width;preY=(ev.clientY-r.top)/r.height*canvas.height;
- power=ev.pointerType==='mouse'?1:0;
-});
-document.addEventListener('mouseleave',()=>power=0);
-const motes=Array.from({length:78},()=>[Math.random(),Math.random(),Math.random(),Math.random()]);
-function tick(ms){
- if(film&&phase===1&&sound.currentTime>=6.5){end.currentTime=0;play(2)}
- if(film&&phase===1&&loop.currentTime>=1.55&&sound.paused){end.currentTime=0;play(2)}
- if(!film&&phase===2&&!ready&&end.currentTime>=2.46){ready=true;controls()}
- if(!reduce){
- const w=canvas.width,h=canvas.height;
- ctx.clearRect(0,0,w,h);
- if(!film&&(phase===1||(phase===2&&ready))){
- px+=(preX-px)*.11;py+=(preY-py)*.11;
- const x=w*.5,y=h*(phase===1?(portrait?.4401:.4722):(portrait?.39:.375));
- let amp=phase===1?260:460;
- if(power&&Math.hypot(px-x,py-y)<amp*1.5){
- const g=ctx.createRadialGradient(px,py,0,px,py,amp*.45);
- g.addColorStop(0,'rgba(182,211,255,.15)');g.addColorStop(1,'rgba(120,140,165,0)');
- ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
- }
- for(const [a,b,c,d] of motes){
- const u=a*w+(c-.5)*53*Math.sin(ms*.0004+d*6.28),v=b*h+25*Math.cos(ms*.00045+a*6.28);
- const force=power*Math.exp(-((px-u)**2+(py-v)**2)/56000);
- const bright=(.11+.10*Math.sin(ms*.0014+a*29))*(phase===1?.54:1)+.52*force;
- ctx.fillStyle='rgba(202,215,255,'+bright+')';ctx.beginPath();
- ctx.arc(u+(px-u)*force*.36,v+(py-v)*force*.36,.5+1.54*c,0,2*Math.PI);ctx.fill();
- }
- }
- }
- requestAnimationFrame(tick);
-}
-for(const v of media)v.addEventListener('error',()=>{if(v===media[phase]){start.textContent='Extrae la carpeta completa y vuelve a abrir index.html';start.hidden=false}});
-layout();play(0);requestAnimationFrame(tick);
-</script>
-
-<style>
-:root{--ink:#f4f5f8;--muted:#9ba2ad;--line:rgba(255,255,255,.13);--blue:#c9d8f5;--ease:cubic-bezier(.22,.72,.16,1)}
-#portfolio{position:fixed;inset:0;z-index:30;display:none;background:#050609;color:var(--ink);font-family:Inter,Arial,Helvetica,sans-serif;opacity:0;overflow:hidden}
-body.portfolio-open #portfolio{display:block;animation:portfolioIn .85s var(--ease) forwards}@keyframes portfolioIn{to{opacity:1}}
-.studio-header{position:absolute;z-index:8;top:0;left:0;right:0;height:76px;padding:0 clamp(22px,4vw,62px);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.075);background:linear-gradient(180deg,rgba(5,6,9,.78),rgba(5,6,9,.08))}
-.studio-mark{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:block;opacity:.88}.studio-mark img{display:block;width:68px;height:auto}.studio-nav{display:flex;align-items:center;gap:clamp(16px,2.4vw,34px);margin-left:auto}.studio-nav button{padding:9px 0;border:0;background:none;color:#89919e;font-size:9px;letter-spacing:.18em;text-transform:uppercase;cursor:pointer;transition:color .25s}.studio-nav button span{font-size:7px;color:#667080;margin-left:5px}.studio-nav button:hover,.studio-nav button.active{color:#f3f5f8}.studio-index{position:absolute;left:clamp(22px,4vw,62px);font-size:8px;letter-spacing:.22em;color:#737c8a}.studio-index i{display:inline-block;width:25px;height:1px;background:#778294;vertical-align:middle;margin:0 7px}
-.horizontal-rail{width:100%;height:100dvh;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-behavior:smooth;overscroll-behavior-x:contain;scrollbar-width:none;outline:none}.horizontal-rail::-webkit-scrollbar{display:none}.panel{position:relative;flex:0 0 100vw;width:100vw;height:100dvh;min-height:640px;overflow:hidden;scroll-snap-align:start;isolation:isolate;background:#06080c}.panel-inner{position:relative;z-index:2;width:min(90vw,1320px);height:100%;margin:auto;padding:110px 0 84px;display:flex;align-items:center}.panel-work{background:radial-gradient(ellipse at 68% 52%,rgba(66,83,115,.17),transparent 40%),linear-gradient(125deg,#07090d,#050609 60%,#080b10)}.ambient-grid{position:absolute;inset:-15%;opacity:.27;pointer-events:none;background-image:linear-gradient(rgba(198,216,248,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(198,216,248,.09) 1px,transparent 1px);background-size:74px 74px;transform:perspective(850px) rotateX(63deg) rotateZ(-12deg) translate3d(var(--mx,0),var(--my,0),0);transform-origin:50% 25%;mask-image:linear-gradient(180deg,black,transparent 86%)}.ambient-grid span{position:absolute;width:4px;height:4px;background:#dce7ff;box-shadow:0 0 16px #b8d2ff;animation:floatPoint 7s ease-in-out infinite alternate}.ambient-grid span:nth-child(1){left:18%;top:27%}.ambient-grid span:nth-child(2){left:51%;top:42%;animation-delay:-2s}.ambient-grid span:nth-child(3){left:82%;top:24%;animation-delay:-4s}.ambient-grid span:nth-child(4){left:70%;top:72%;animation-delay:-1s}@keyframes floatPoint{to{transform:translate3d(20px,-16px,0);opacity:.28}}
-.work-layout{display:grid;grid-template-columns:minmax(260px,.78fr) minmax(420px,1.22fr);gap:clamp(36px,6vw,92px);align-items:center}.work-copy{max-width:430px}.micro-label{display:flex;align-items:center;gap:10px;color:#a1adbf;font-size:8px;letter-spacing:.27em;text-transform:uppercase}.live-dot{width:5px;height:5px;border-radius:50%;background:#c9d8f5;box-shadow:0 0 12px #c9d8f5}.work-copy h1,.services-heading h2,.contact-content h2{margin:28px 0 0;font-weight:450;font-size:clamp(34px,4vw,54px);line-height:1.04;letter-spacing:-.065em}.work-copy h1 em,.services-heading h2 em,.contact-content h2 em{font-style:normal;color:#aebbd2}.work-lead{max-width:365px;margin:20px 0 0;color:#9da5b2;font-size:12px;line-height:1.85;letter-spacing:.01em}.work-spec{display:flex;align-items:center;gap:10px;margin-top:31px;color:#7e8999;font-size:7px;letter-spacing:.2em}.work-spec i{width:3px;height:3px;border-radius:50%;background:#9eabc0}.work-bottom{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-top:70px;padding-top:15px;border-top:1px solid var(--line);color:#788290;font-size:8px;letter-spacing:.17em;text-transform:uppercase}.work-bottom b{font-size:15px;color:#cbd6e9;font-weight:400;margin-left:7px}.work-visual{min-width:0}.player-shell{width:min(100%,720px);margin-left:auto;transition:transform .4s var(--ease)}.player-frame{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;background:#030406;border:1px solid rgba(255,255,255,.17);box-shadow:0 30px 100px rgba(0,0,0,.52);border-radius:3px}.player-frame video{width:100%;height:100%;display:block;object-fit:cover;background:#030406}.player-corner{position:absolute;top:15px;left:17px;z-index:2;color:#ffffff9a;font-size:7px;letter-spacing:.23em;pointer-events:none;text-shadow:0 1px 5px #000}.video-center-play{position:absolute;z-index:3;left:50%;top:50%;transform:translate(-50%,-50%);width:48px;height:48px;display:grid;place-items:center;border:1px solid #ffffff75;border-radius:50%;background:#080b1090;backdrop-filter:blur(8px);cursor:pointer;opacity:0;transition:opacity .25s,transform .25s}.player-frame.paused .video-center-play{opacity:1}.video-center-play:hover{transform:translate(-50%,-50%) scale(1.08)}.play-triangle{width:0;height:0;border-top:6px solid transparent;border-bottom:6px solid transparent;border-left:9px solid #fff;margin-left:3px}.player-controls{position:absolute;z-index:4;left:0;right:0;bottom:0;display:flex;align-items:center;gap:12px;padding:13px 15px 12px;background:linear-gradient(180deg,transparent,rgba(0,0,0,.88));opacity:.94;transition:opacity .25s}.player-frame:not(:hover):not(.paused) .player-controls{opacity:.52}.control-btn{flex:0 0 23px;width:23px;height:23px;display:grid;place-items:center;padding:0;border:0;background:transparent;color:#fff;cursor:pointer}.control-btn svg{width:15px;height:15px;fill:currentColor;stroke:currentColor;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}.seek-wrap{display:flex;align-items:center;gap:9px;flex:1;min-width:70px;color:#e2e6ee;font-size:8px;font-variant-numeric:tabular-nums;letter-spacing:.04em}.range{appearance:none;-webkit-appearance:none;display:block;height:14px;min-width:0;margin:0;padding:0;background:transparent;cursor:pointer;touch-action:pan-y}.range::-webkit-slider-runnable-track{height:2px;background:linear-gradient(90deg,#d9e3f5 var(--fill,0%),rgba(255,255,255,.3) var(--fill,0%));border-radius:4px}.range::-moz-range-track{height:2px;background:rgba(255,255,255,.3);border-radius:4px}.range::-moz-range-progress{height:2px;background:#d9e3f5}.range::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:8px;height:8px;margin-top:-3px;border-radius:50%;background:#f6f8fb;border:0;box-shadow:0 0 0 3px rgba(220,232,255,.12)}.range::-moz-range-thumb{width:8px;height:8px;border:0;border-radius:50%;background:#f6f8fb;box-shadow:0 0 0 3px rgba(220,232,255,.12)}.seek-wrap .range{flex:1}.volume-range{width:58px}.player-caption{display:flex;justify-content:space-between;margin-top:12px;color:#77818f;font-size:7px;letter-spacing:.2em;text-transform:uppercase}.player-caption span:last-child{color:#a6b0bf}.player-shell.is-zoomed{position:fixed;z-index:100;inset:0;width:100vw;height:100dvh;max-width:none;margin:0;padding:4vw;display:grid;place-items:center;background:rgba(1,2,4,.97)}.player-shell.is-zoomed .player-frame{width:min(92vw,1700px);box-shadow:none}.player-shell.is-zoomed .player-caption{width:min(92vw,1700px);margin:12px auto 0}.player-shell.is-zoomed .player-controls{opacity:1}
-.panel-edge{position:absolute;z-index:3;left:clamp(22px,4vw,62px);right:clamp(22px,4vw,62px);bottom:24px;display:flex;justify-content:space-between;color:#646e7d;font-size:7px;letter-spacing:.22em;text-transform:uppercase;pointer-events:none}
-.panel-services{background:radial-gradient(ellipse at 78% 40%,rgba(68,86,120,.16),transparent 36%),#07090d}.services-inner{display:grid;grid-template-columns:.8fr 1.2fr;gap:clamp(40px,7vw,110px)}.services-heading{align-self:center;max-width:390px}.services-heading h2{font-size:clamp(38px,4.4vw,58px)}.services-heading p{max-width:300px;margin:20px 0 0;color:#98a1af;font-size:12px;line-height:1.8}.service-list{align-self:center;border-top:1px solid var(--line)}.service-item{display:grid;grid-template-columns:38px 1fr 24px;gap:18px;align-items:start;padding:25px 0 26px;border-bottom:1px solid var(--line)}.service-number{padding-top:5px;color:#8794a7;font-size:8px;letter-spacing:.15em}.service-item h3{margin:0;font-size:17px;font-weight:450;letter-spacing:-.035em}.service-item p{max-width:470px;margin:9px 0 0;color:#929ba9;font-size:11px;line-height:1.75}.service-symbol{color:#bdcbe0;font-size:19px;text-align:right}.service-atmosphere{position:absolute;inset:0;pointer-events:none;opacity:.38}.orbit{position:absolute;border:1px solid rgba(194,214,245,.13);border-radius:50%;width:520px;height:520px;right:-170px;top:-160px;animation:orbit 32s linear infinite}.orbit-b{width:370px;height:370px;right:-90px;top:-85px;animation-direction:reverse;animation-duration:26s}.orbit-core{position:absolute;right:95px;top:105px;width:5px;height:5px;border-radius:50%;background:#dce7ff;box-shadow:0 0 28px 8px #b8d0ff44}.service-scan{position:absolute;left:0;right:0;top:35%;height:1px;background:linear-gradient(90deg,transparent,rgba(196,216,248,.3),transparent);animation:scan 8s ease-in-out infinite alternate}@keyframes orbit{to{transform:rotate(360deg)}}@keyframes scan{to{transform:translateY(250px)}}
-.panel-contact{background:radial-gradient(ellipse at 58% 50%,rgba(73,93,129,.2),transparent 37%),#05070a}.contact-content{position:relative;z-index:2;width:min(80vw,680px);margin:auto;text-align:center;padding-top:15px}.contact-content .micro-label{justify-content:center}.contact-content h2{font-size:clamp(52px,7vw,88px);margin-top:27px}.contact-content p{margin:20px auto 0;max-width:400px;color:#9da6b4;font-size:12px;line-height:1.8}.contact-link{display:inline-flex;align-items:center;justify-content:space-between;gap:48px;min-width:210px;margin-top:34px;padding:15px 17px;border:1px solid rgba(255,255,255,.32);color:#f1f3f8;font-size:9px;letter-spacing:.18em;text-transform:uppercase;transition:background .25s,border-color .25s,transform .25s}.contact-link:hover{background:#ffffff12;border-color:#ffffff8a;transform:translateY(-3px)}.contact-link b{font-size:15px;font-weight:400}.contact-social{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:47px;color:#747f8e;font-size:8px;letter-spacing:.16em;text-transform:uppercase}.contact-social i{width:3px;height:3px;border-radius:50%;background:#9eabc0}.contact-visual{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;opacity:.65}.contact-ring{position:absolute;width:min(48vw,560px);aspect-ratio:1;border:1px solid rgba(196,215,246,.11);border-radius:50%;animation:ringPulse 8s ease-in-out infinite alternate}.ring-two{width:min(36vw,410px);animation-delay:-4s;border-color:rgba(196,215,246,.08)}.contact-cross{position:absolute;color:#b9c9e2;font-size:18px;opacity:.4;animation:crossPulse 5s ease-in-out infinite alternate}@keyframes ringPulse{to{transform:scale(1.08);opacity:.3}}@keyframes crossPulse{to{transform:rotate(45deg) scale(1.4);opacity:.8}}
-.reveal{opacity:0;transform:translateY(18px);transition:opacity .85s var(--ease),transform .85s var(--ease)}.panel.active .reveal{opacity:1;transform:translateY(0)}.panel.active .reveal:nth-child(2){transition-delay:.12s}.panel.active .reveal:nth-child(3){transition-delay:.2s}
-@media(max-width:980px) and (min-width:761px){.panel-inner{width:92vw}.work-layout{grid-template-columns:.72fr 1.28fr;gap:32px}.work-copy h1{font-size:40px}.player-shell{width:100%}.services-inner{gap:40px}.service-item{gap:12px}.service-item h3{font-size:15px}}
-@media(max-width:760px){.studio-header{height:62px;padding:0 18px}.studio-mark img{width:56px}.studio-nav{gap:13px}.studio-nav button{font-size:7px;letter-spacing:.12em}.studio-nav button span{display:none}.studio-index{display:none}.horizontal-rail{display:block;overflow-x:hidden;overflow-y:auto;scroll-snap-type:y mandatory;scroll-behavior:smooth}.panel{width:100%;height:100dvh;min-height:690px;scroll-snap-align:start}.panel-inner{width:88vw;padding:86px 0 70px}.work-layout{display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:28px}.work-copy{max-width:none}.work-copy h1{font-size:clamp(32px,8.5vw,45px);margin-top:17px}.work-lead{max-width:340px;margin-top:13px;font-size:11px}.work-spec{margin-top:19px}.work-bottom{margin-top:24px;padding-top:12px}.player-shell{width:100%;margin:0}.player-controls{gap:8px;padding:10px 10px 9px}.control-btn{width:20px;height:20px;flex-basis:20px}.control-btn svg{width:13px;height:13px}.volume-range{width:38px}.seek-wrap{gap:6px;font-size:7px}.player-caption{font-size:6px;letter-spacing:.14em}.player-corner{top:9px;left:10px;font-size:6px}.video-center-play{width:39px;height:39px}.panel-edge{bottom:15px;left:18px;right:18px;font-size:6px}.panel-services .panel-inner{display:flex;flex-direction:column;justify-content:center;gap:30px}.services-heading h2{font-size:42px;margin-top:17px}.services-heading p{margin-top:12px;font-size:11px}.service-item{grid-template-columns:25px 1fr 18px;gap:10px;padding:18px 0}.service-item h3{font-size:15px}.service-item p{font-size:10px;line-height:1.65}.service-symbol{font-size:16px}.service-atmosphere{opacity:.25}.contact-content{width:88vw}.contact-content h2{font-size:58px}.contact-content p{font-size:11px}.contact-social{font-size:7px;letter-spacing:.1em;flex-wrap:wrap}.contact-link{margin-top:27px}.player-shell.is-zoomed{padding:10px}.player-shell.is-zoomed .player-frame{width:100%;max-width:none}.player-shell.is-zoomed .player-caption{width:100%}}
-@media(prefers-reduced-motion:reduce){#portfolio *,#portfolio *:before,#portfolio *:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
-</style>
-<script>
-(()=>{'use strict';
-const byId=id=>document.getElementById(id);
-const introSound=byId('sound'),soundToggle=byId('sound-toggle'),soundLabel=soundToggle?.querySelector('.sound-label');
-let introSoundOn=false;
-if(soundToggle&&introSound){soundToggle.addEventListener('click',()=>{introSoundOn=!introSoundOn;if(introSoundOn){introSound.volume=.085;introSound.play().catch(()=>{introSoundOn=false;soundLabel.textContent='Sound off';soundToggle.setAttribute('aria-pressed','false')})}else introSound.pause();soundLabel.textContent=introSoundOn?'Sound on':'Sound off';soundToggle.setAttribute('aria-pressed',String(introSoundOn))})}
-const portfolio=byId('portfolio'),rail=byId('horizontal-rail'),box=byId('box'),video=byId('showreel'),shell=byId('player-shell'),frame=byId('player-frame');
-const playBtn=byId('play-toggle'),centerPlay=byId('center-play'),seek=byId('seek'),volume=byId('volume'),muteBtn=byId('mute-toggle'),zoomBtn=byId('zoom-toggle'),current=byId('current-time'),total=byId('total-time');
-const nav=[...document.querySelectorAll('.studio-nav button')],panels=[...document.querySelectorAll('.panel')];
-let userPaused=false,zoomed=false,wasPlayingBeforeZoom=false;
-function fmt(t){if(!Number.isFinite(t))return '00:00';const m=Math.floor(t/60),s=Math.floor(t%60);return String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')}
-function setRange(el,p){el.style.setProperty('--fill',Math.max(0,Math.min(100,p))+'%')}
-function syncPlayer(){if(!video)return;const d=video.duration||0,p=d?video.currentTime/d*100:0;seek.value=Math.round(p*10);setRange(seek,p);current.textContent=fmt(video.currentTime);total.textContent=fmt(d);const playing=!video.paused&&!video.ended;frame.classList.toggle('paused',!playing);playBtn.setAttribute('aria-label',playing?'Pause video':'Play video');playBtn.innerHTML=playing?'<svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM14 5h4v14h-4z"/></svg>':'<svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>';centerPlay.setAttribute('aria-label',playing?'Pause video':'Play video');centerPlay.querySelector('.play-triangle').style.display=playing?'none':'block';muteBtn.setAttribute('aria-label',video.muted||video.volume===0?'Unmute video':'Mute video');muteBtn.innerHTML=video.muted||video.volume===0?'<svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6l-5 4H4z"/><path d="m17 9 4 6m0-6-4 6"/></svg>':'<svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6l-5 4H4z"/><path d="M17 9a5 5 0 0 1 0 6M19 6a9 9 0 0 1 0 12"/></svg>';volume.value=video.muted?0:video.volume;setRange(volume,Number(volume.value)*100)}
-function togglePlay(){if(video.paused){video.play().catch(()=>{});userPaused=false}else{video.pause();userPaused=true}syncPlayer()}
-playBtn.addEventListener('click',togglePlay);centerPlay.addEventListener('click',togglePlay);video.addEventListener('timeupdate',syncPlayer);video.addEventListener('loadedmetadata',syncPlayer);video.addEventListener('play',syncPlayer);video.addEventListener('pause',syncPlayer);video.addEventListener('ended',syncPlayer);
-seek.addEventListener('input',()=>{if(video.duration){video.currentTime=(Number(seek.value)/1000)*video.duration;setRange(seek,Number(seek.value)/10);current.textContent=fmt(video.currentTime)}});
-volume.addEventListener('input',()=>{video.volume=Number(volume.value);video.muted=video.volume===0;setRange(volume,video.volume*100);syncPlayer()});
-muteBtn.addEventListener('click',()=>{if(video.muted||video.volume===0){video.muted=false;video.volume=Number(volume.value)>0?Number(volume.value):.72;volume.value=video.volume}else video.muted=true;syncPlayer()});
-function setZoom(next){zoomed=next;shell.classList.toggle('is-zoomed',next);document.body.classList.toggle('video-zoomed',next);zoomBtn.setAttribute('aria-label',next?'Close expanded video':'Expand video');zoomBtn.innerHTML=next?'<svg viewBox="0 0 24 24"><path d="M8 3v5H3M16 3v5h5M3 16h5v5M21 16h-5v5"/></svg>':'<svg viewBox="0 0 24 24"><path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5"/></svg>';if(!next&&wasPlayingBeforeZoom&&!userPaused)video.play().catch(()=>{});if(next){wasPlayingBeforeZoom=!video.paused;video.play().catch(()=>{})}}
-zoomBtn.addEventListener('click',()=>setZoom(!zoomed));document.addEventListener('keydown',e=>{if(e.key==='Escape'&&zoomed)setZoom(false)});frame.addEventListener('dblclick',()=>setZoom(!zoomed));
-function openPortfolio(){if(document.body.classList.contains('portfolio-open'))return;document.body.classList.add('portfolio-open');portfolio.setAttribute('aria-hidden','false');introSound.pause();introSoundOn=false;if(soundLabel)soundLabel.textContent='Sound off';soundToggle?.setAttribute('aria-pressed','false');setTimeout(()=>{if(box)box.style.visibility='hidden'},1000);if(new URLSearchParams(location.search).has('novideo')){video.removeAttribute('src');video.poster='media/product-poster.jpg';video.load()}else{video.src='media/product-showreel.mp4';video.load();video.muted=true;video.volume=0;video.play().catch(()=>{})}syncPlayer();activatePanel(0);}
-document.addEventListener('evor8:explore',e=>{e.preventDefault();openPortfolio()});
-function activatePanel(index){const i=Math.max(0,Math.min(2,index));panels.forEach((p,n)=>p.classList.toggle('active',n===i));nav.forEach((b,n)=>b.classList.toggle('active',n===i));byId('studio-index').innerHTML=String(i+1).padStart(2,'0')+' <i></i> 03';if(i!==0&&!video.paused)video.pause();else if(i===0&&!userPaused)video.play().catch(()=>{})}
-nav.forEach(btn=>btn.addEventListener('click',()=>{const i=Number(btn.dataset.go);if(innerWidth>760)rail.scrollTo({left:i*innerWidth,behavior:'smooth'});else rail.scrollTo({top:i*innerHeight,behavior:'smooth'})}));
-let scrollTick=0;rail.addEventListener('scroll',()=>{if(scrollTick)return;scrollTick=requestAnimationFrame(()=>{scrollTick=0;const i=innerWidth>760?Math.round(rail.scrollLeft/innerWidth):Math.round(rail.scrollTop/Math.max(1,panels[0].offsetHeight));activatePanel(i)})},{passive:true});
-rail.addEventListener('wheel',e=>{if(innerWidth<=760||e.target.closest('.player-controls'))return;if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){e.preventDefault();rail.scrollBy({left:e.deltaY*1.05,behavior:'auto'})}},{passive:false});
-window.addEventListener('pointermove',e=>{if(innerWidth<761)return;const x=(e.clientX/innerWidth-.5)*24,y=(e.clientY/innerHeight-.5)*18;document.querySelector('.ambient-grid')?.style.setProperty('--mx',x+'px');document.querySelector('.ambient-grid')?.style.setProperty('--my',y+'px')},{passive:true});
-video.muted=true;video.volume=0;syncPlayer();
-if(new URLSearchParams(location.search).has('preview')){box.style.visibility='hidden';openPortfolio()}
-})();
-</script>
-
-</body></html>
+          </div>
+        </section>
+        <section class="work-panel service-panel" aria-labelledby="serviceHeading" data-scene="1">
+          <div class="service-stage">
+            <div class="service-cuts" aria-label="Explore moments from the showreel">
+              <button class="cut cut-a" data-time="16.5" aria-label="Watch the headphones scene"><div class="cut-perf" aria-hidden="true"></div><img src="media/film/headphones.webp" alt="Headphones with separated speaker driver components"><span>HEADPHONES</span></button>
+              <button class="cut cut-b" data-time="33" aria-label="Watch the keyboard scene"><div class="cut-perf" aria-hidden="true"></div><img src="media/film/keyboard.webp" alt="Mechanical keyboard with layers and switches separated"><span>KEYBOARD</span></button>
+              <button class="cut cut-c" data-time="42" aria-label="Watch the mouse scene"><div class="cut-perf" aria-hidden="true"></div><img src="media/film/mouse.webp" alt="Close-up of the white gaming mouse"><span>MOUSE</span></button>
+              <div class="cut-connector" aria-hidden="true"><span></span><i></i><i></i><i></i></div>
+            </div>
+            <div class="panel-type service-type"><h2 id="serviceHeading">Your product. <em>In motion.</em></h2><p>Precision-crafted visuals for technology brands.</p><div class="offerings"><div><strong>Product films</strong><span>Cinematic ads &amp; premium product launches.</span></div><div><strong>3D animation</strong><span>Exploded views, macro details &amp; dynamic camera motion.</span></div><div><strong>Motion graphics</strong><span>Feature reveals, typography &amp; visual storytelling.</span></div></div><button class="line-link" data-go="2">Let's create yours <span>+</span></button></div>
+          </div>
+        </section>
+        <section class="work-panel contact-panel" aria-labelledby="contactHeading" data-scene="2">
+          <div class="contact-stage">
+            <div class="contact-orbit" aria-hidden="true"><div class="orbit-ring ring-a"></div><div class="orbit-ring ring-b"></div><div class="orbit-ring ring-c"></div><div class="orbit-core"><i></i></div><i class="orbit-key key-a"></i><i class="orbit-key key-b"></i><i class="orbit-key key-c"></i></div>
+            <div class="contact-content panel-type"><h2 id="contactHeading">Let's make<br> <em>something move.</em></h2><p>Have a product in mind?</p><div id="contactAction"><span class="contact-unset">Contact details coming soon</span></div></div>
+          </div>
+        </section>
+      </div>
+    </div>
+    <nav id="sequence" aria-label="Portfolio sequence">
+      <div class="sequence-inner">
+        <button id="backScene" class="sequence-home" aria-label="Return to the studio intro" title="Return to intro"><img src="media/mark.svg" alt="evoR8"><span>STUDIO</span></button>
+        <div class="sequence-track">
+          <div class="sequence-ruler" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="sequence-clips"><button class="sequence-clip active" data-go="0" aria-current="page"><i></i> Showreel</button><button class="sequence-clip" data-go="1"><i></i> Service</button><button class="sequence-clip" data-go="2"><i></i> Contact</button></div>
+          <div id="sequencePlayhead" aria-hidden="true"><i></i></div>
+        </div>
+        <div class="scroll-hint" aria-hidden="true"><span class="scroll-mouse"></span><span class="desktop-hint">Scroll</span><span class="touch-hint">Swipe</span></div>
+      </div>
+    </nav>
+  </section>
+</main>
+<noscript><p>This experience requires JavaScript to play the intro and explore the portfolio.</p></noscript>
+</body>
+</html>

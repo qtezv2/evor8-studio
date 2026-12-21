@@ -288,7 +288,22 @@ function updateScene(){
 }
 workViewport.addEventListener('scroll',updateScene,{passive:true});
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>goPanel(Number(b.dataset.go)));
-document.querySelectorAll('.cut').forEach(b=>b.onclick=()=>{goPanel(0);seekFilm(Number(b.dataset.time));startFilm()});
+// Service concepts are independent of the showreel. Selecting one never changes or plays the film.
+const serviceOptions=[...document.querySelectorAll('.service-option')], conceptImages=[...document.querySelectorAll('.concept-image')];
+const conceptDescriptions=[
+ 'Premium product advertising with dramatic lighting, precise camera movement and seamless transitions.',
+ 'Photoreal 3D visualisation, exploded views, material details and dynamic product reveals.',
+ 'Feature animations, creative typography, brand motion and visual explanations designed to hold attention.',
+ 'Natural, creator-style tech reviews, product demonstrations and short-form social edits that feel authentic.'
+];
+function selectService(index){if(!Number.isInteger(index)||index<0||index>=serviceOptions.length)return;
+ serviceOptions.forEach((b,i)=>{const a=i===index;b.classList.toggle('active',a);b.setAttribute('aria-pressed',String(a));});
+ conceptImages.forEach((v,i)=>v.classList.toggle('active',i===index));
+ $('conceptMonitor').dataset.concept=String(index);
+ $('conceptDescription').textContent=conceptDescriptions[index];
+}
+serviceOptions.forEach((b,i)=>{b.addEventListener('click',()=>selectService(i));});
+
 portfolio.addEventListener('wheel',e=>{
  if(mode!=='portfolio'||Math.abs(e.deltaX)>Math.abs(e.deltaY)||e.ctrlKey||document.fullscreenElement||e.target.matches('input[type=range]'))return;
  if(!e.deltaY)return;e.preventDefault();
@@ -302,7 +317,7 @@ workViewport.addEventListener('touchstart',e=>{if(e.target.matches('input[type=r
 workViewport.addEventListener('touchend',e=>{if(!touchStart||!e.changedTouches.length)return;const t=e.changedTouches[0],dx=t.clientX-touchStart[0],dy=t.clientY-touchStart[1];touchStart=null;if(Math.abs(dy)>65&&Math.abs(dy)>Math.abs(dx)*1.5)goPanel(scene+(dy<0?1:-1))},{passive:true});
 portfolio.addEventListener('pointermove',ev=>{const r=portfolio.getBoundingClientRect();workPointer.x=ev.clientX-r.left;workPointer.y=ev.clientY-r.top;workPointer.tx=clamp((workPointer.x/workW-.5)*60,-30,30);workPointer.ty=clamp((workPointer.y/workH-.5)*44,-22,22);workPointer.want=1},{passive:true});
 portfolio.addEventListener('pointerleave',()=>{workPointer.want=0;workPointer.tx=workPointer.ty=0});
-portfolio.addEventListener('keydown',e=>{if(e.target===scrub||document.fullscreenElement||e.target.tagName==='INPUT')return;if(['ArrowRight','ArrowDown','PageDown'].includes(e.key)){e.preventDefault();goPanel(scene+1)}else if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){e.preventDefault();goPanel(scene-1)}else if(e.key==='Home'){e.preventDefault();goPanel(0)}else if(e.key==='End'){e.preventDefault();goPanel(2)}});
+portfolio.addEventListener('keydown',e=>{if(e.target===scrub||document.fullscreenElement||e.target.tagName==='INPUT'||e.target.closest('.service-options'))return;if(['ArrowRight','ArrowDown','PageDown'].includes(e.key)){e.preventDefault();goPanel(scene+1)}else if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){e.preventDefault();goPanel(scene-1)}else if(e.key==='Home'){e.preventDefault();goPanel(0)}else if(e.key==='End'){e.preventDefault();goPanel(2)}});
 window.addEventListener('resize',()=>{if(mode==='portfolio')resizeWorkspace()},{passive:true});
 window.addEventListener('orientationchange',()=>{if(mode==='portfolio')requestAnimationFrame(resizeWorkspace)});
 const editMotes=Array.from({length:84},()=>[Math.random(),Math.random(),Math.random(),Math.random()]);

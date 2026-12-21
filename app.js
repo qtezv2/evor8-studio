@@ -45,6 +45,7 @@ function updateControls(){
  const interact=mode==='intro'&&ready;
  point.hidden=enter.hidden=!(interact&&stage===1);
  explore.hidden=!(interact&&stage===3);
+ $('brandSignature').hidden=explore.hidden;
  tools.hidden=mode!=='intro';
  restart.hidden=stage<3;
  sound.setAttribute('aria-label',muted?'Enable intro sound':'Mute intro sound');

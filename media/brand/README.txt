@@ -1,0 +1,1 @@
+Original engraved-style eye emblem, generated as a monochrome interpretation of the eyes in the Fallen Angel concept. Intended as a proposed evoR8 STUDIO visual signature, separate from the existing wordmark.
